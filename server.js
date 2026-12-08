@@ -6,6 +6,7 @@ const { lineItem } = require("./lib/catalog");
 const { applyDiscount } = require("./lib/discount");
 const { shippingCents } = require("./lib/shipping");
 const { taxCents } = require("./lib/tax");
+const { receiptLines } = require("./lib/receipt");
 
 const app = express();
 app.use(express.static(path.join(__dirname, "public")));
@@ -36,6 +37,12 @@ app.get("/api/shipping", (req, res) => {
 app.get("/api/tax", (req, res) => {
   const subtotal = Number(req.query.subtotal || 0);
   res.json({ tax: taxCents(subtotal, String(req.query.region || "us")) });
+});
+
+app.get("/api/receipt", (req, res) => {
+  const skus = String(req.query.skus || "").split(",").filter(Boolean);
+  const items = skus.map((sku) => lineItem(sku, 1));
+  res.json({ lines: receiptLines(items) });
 });
 
 const port = process.env.PORT || 3300;
